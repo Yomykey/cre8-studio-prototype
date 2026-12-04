@@ -148,27 +148,6 @@
     .sc-wave i.on { background: var(--orange); }
     .sc-note { font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
 
-    /* ── DAN'S SHOW ── */
-    .show { margin-top: var(--panel-gap); background: var(--off-black); }
-    .show-head {
-      display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-xl); align-items: end;
-      padding: var(--space-2xl) var(--space-xl) var(--space-xl);
-      background: linear-gradient(135deg, rgba(232,88,10,0.16) 0%, rgba(10,10,10,0) 60%);
-      border-top: 3px solid var(--orange); position: relative; overflow: hidden;
-    }
-    .show-host { display: flex; align-items: center; gap: 14px; margin-top: 24px; }
-    .show-host img { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--orange); }
-    .show-host div { font-family: var(--font-ui); font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); line-height: 1.4; }
-    .show-host strong { color: var(--cream); display: block; font-size: 15px; letter-spacing: 0.08em; }
-    .episodes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--panel-gap); }
-    .episode { background: var(--surface); display: flex; flex-direction: column; }
-    .episode .player { border-top: none; }
-    .episode-body { padding: 26px 26px 30px; display: flex; flex-direction: column; flex: 1; }
-    .episode-num { font-family: var(--font-ui); font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
-    .episode-guest { font-family: var(--font-display); font-size: 36px; line-height: 0.95; color: var(--cream); margin-bottom: 4px; }
-    .episode-guest small { display: block; font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
-    .episode .t-body { margin: 10px 0 20px; flex: 1; }
-    .episode .link-chip { font-size: 11px; padding: 6px 11px; }
     .section-divider {
       padding: var(--space-xl) var(--space-xl) var(--space-md); margin-top: var(--panel-gap);
     }
@@ -198,8 +177,6 @@
       .filter-btn { flex-shrink: 0; padding: 8px 14px; font-size: 11px; }
       .play-btn { width: 64px; height: 64px; }
       .sc-frame { grid-template-columns: 72px 1fr; gap: 14px; }
-      .show-head { grid-template-columns: 1fr; gap: var(--space-md); padding: var(--space-xl) 24px 36px; }
-      .episodes { grid-template-columns: 1fr; }
       .section-divider { padding: 40px 24px 16px; }
     }
   </style>
@@ -253,7 +230,6 @@
     <button class="filter-btn active" data-filter="all">All</button>
     <button class="filter-btn" data-filter="live">CRE8 Live</button>
     <button class="filter-btn" data-filter="track">Tracks</button>
-    <button class="filter-btn" data-filter="show">Dan's Podcast</button>
     <button class="filter-btn" data-filter="podcast">Produced at CRE8</button>
   </div>
 
@@ -275,13 +251,10 @@
     </div>
   </section>
 
-  <!-- ── 4. DAN'S OWN PODCAST (rendered from SHOW below) ── -->
-  <section class="show" id="dans-podcast" data-type="show"></section>
-
-  <!-- ── 5. MUSIC: live sessions + tracks (rendered from ENTRIES below) ── -->
+  <!-- ── 4. MUSIC: live sessions + tracks (rendered from ENTRIES below) ── -->
   <div id="entries"></div>
 
-  <!-- ── 6. CLIENT PODCASTS produced at the studio ── -->
+  <!-- ── 5. CLIENT PODCASTS produced at the studio ── -->
   <div class="section-divider" data-type="podcast">
     <span class="label-line" style="margin-bottom:18px">Client Work · Podcasts</span>
     <h2 class="t-display-md" style="color:var(--cream)">PRODUCED<br>AT CRE8</h2>
@@ -444,43 +417,6 @@
     }
   ];
 
-  /* ════════════════════════════════════════════════════════
-     DAN'S OWN PODCAST — one show, one block per episode.
-     guestRef: the id of the artist's block above (adds a
-     "Hear their session" button), or "" if there isn't one.
-     ════════════════════════════════════════════════════════ */
-  const SHOW = {
-    name: "CRE8 Podcast",
-    tagline: "Bands in the room, talking about the music.",
-    intro: "Dan’s own show. Each episode, a band or artist from the local scene sits down in the studio to talk about how they started, how they write, and what it’s really like gigging round the Midlands. Most of them play a track live before they leave. [Placeholder: Dan’s own description of the show.]",
-    host: { name: "Dan Richardson", role: "Host · Producer", photo: "img/about-dan.jpg" },
-    links: [
-      { label: "YouTube playlist", url: "" },
-      { label: "Spotify", url: "" },
-      { label: "Apple Podcasts", url: "" }
-    ],
-    episodes: [
-      {
-        num: 3, guest: "Guest Name", guestType: "Band / Artist", youtube: "",
-        intro: "[Placeholder] Who was on, what they talked about, and one reason to listen.",
-        guestRef: "",
-        links: [{ label: "Website", url: "" }, { label: "Instagram", url: "" }]
-      },
-      {
-        num: 2, guest: "Guest Name", guestType: "Band / Artist", youtube: "",
-        intro: "[Placeholder] Who was on, what they talked about, and one reason to listen.",
-        guestRef: "",
-        links: [{ label: "Facebook", url: "" }, { label: "Instagram", url: "" }]
-      },
-      {
-        num: 1, guest: "Guest Name", guestType: "Band / Artist", youtube: "",
-        intro: "[Placeholder] Who was on, what they talked about, and one reason to listen.",
-        guestRef: "",
-        links: [{ label: "Website", url: "" }, { label: "Facebook", url: "" }]
-      }
-    ]
-  };
-
   /* ── RENDER ── */
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const typeLabel = { live: "CRE8 Live", track: "Track", podcast: "Produced at CRE8" };
@@ -520,41 +456,6 @@
         </div>
       </div>`).join("");
   }
-
-  document.getElementById("dans-podcast").innerHTML = `
-    <div class="show-head">
-      <div data-reveal>
-        <span class="label-line" style="margin-bottom:18px">Hosted by Dan · Our Own Show</span>
-        <h2 class="t-display-lg" style="color:var(--cream)">${esc(SHOW.name).toUpperCase().replace(" ", "<br>")}</h2>
-        <p class="t-serif-md" style="color:var(--cream); margin-top:16px">${esc(SHOW.tagline)}</p>
-      </div>
-      <div data-reveal data-reveal-delay="0.1">
-        <p class="t-body" style="margin-bottom:22px">${esc(SHOW.intro)}</p>
-        <div class="link-row">${linkChips(SHOW.links)}</div>
-        <div class="show-host">
-          <img src="${esc(SHOW.host.photo)}" alt="${esc(SHOW.host.name)}">
-          <div><strong>${esc(SHOW.host.name)}</strong>${esc(SHOW.host.role)}</div>
-        </div>
-      </div>
-    </div>
-    <div class="episodes">${SHOW.episodes.map(ep => `
-      <article class="episode">
-        <div class="player" data-id="${esc(ep.youtube)}" data-title="${esc(SHOW.name + " Ep " + ep.num + " — " + ep.guest)}">
-          <img src="${thumb(ep.youtube)}" alt="${esc(ep.guest)} on ${esc(SHOW.name)}" loading="lazy">
-          <button class="play-btn" aria-label="Play episode ${ep.num} with ${esc(ep.guest)}"></button>
-          <div class="player-caption"><small>Episode ${ep.num}</small></div>
-        </div>
-        <div class="episode-body">
-          <div class="episode-num">Ep ${String(ep.num).padStart(2, "0")} · In the room with</div>
-          <h3 class="episode-guest"><small>${esc(ep.guestType)}</small>${esc(ep.guest)}</h3>
-          <p class="t-body">${esc(ep.intro)}</p>
-          <div class="link-row">
-            ${ep.guestRef ? `<a class="link-chip" href="#${esc(ep.guestRef)}">Hear their session ↓</a>` : ""}
-            ${linkChips(ep.links)}
-          </div>
-        </div>
-      </article>`).join("")}
-    </div>`;
 
   document.getElementById("entries").innerHTML = ENTRIES.filter(e => e.type !== "podcast").map(entryHTML).join("");
   document.getElementById("client-podcasts").innerHTML = ENTRIES.filter(e => e.type === "podcast").map(entryHTML).join("");
