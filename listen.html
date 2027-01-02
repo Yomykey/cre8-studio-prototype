@@ -179,6 +179,28 @@
       .sc-frame { grid-template-columns: 72px 1fr; gap: 14px; }
       .section-divider { padding: 40px 24px 16px; }
     }
+
+    /* ── LIVE FEED EXTRAS ── */
+    .feed-status { font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-top: 22px; display: flex; align-items: center; gap: 8px; }
+    .feed-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+    .feed-status.live::before { background: #3ecf5c; box-shadow: 0 0 0 3px rgba(62,207,92,0.18); }
+    .feed-loading { padding: var(--space-2xl) var(--space-xl); color: var(--muted); font-family: var(--font-ui); letter-spacing: 0.18em; text-transform: uppercase; font-size: 12px; }
+    .entry-badge { display: inline-block; margin: -6px 0 16px; font-family: var(--font-ui); font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--orange); border: 1px solid var(--orange); padding: 5px 10px; border-radius: 2px; }
+    .entry-meta { font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+    .now-playing { margin-top: 30px; padding-top: 26px; border-top: 0.5px solid var(--border-mid); }
+    .now-label { font-family: var(--font-ui); font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--orange); margin-bottom: 8px; }
+    .now-title { font-family: var(--font-ui); font-size: 20px; font-weight: 700; letter-spacing: 0.03em; line-height: 1.25; color: var(--cream); margin-bottom: 12px; }
+    .desc-full { margin: 4px 0 18px; }
+    .desc-full summary { cursor: pointer; font-family: var(--font-ui); font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--orange); list-style: none; }
+    .desc-full summary::-webkit-details-marker { display: none; }
+    .desc-full[open] summary { margin-bottom: 12px; }
+    .desc-full[open] summary .more { display: none; }
+    .desc-full:not([open]) summary .less { display: none; }
+    .desc-full .t-body { white-space: pre-line; max-height: 360px; overflow: auto; }
+    .desc-full a { color: var(--orange); word-break: break-all; }
+    .more-link { font-family: var(--font-ui); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); align-self: flex-start; }
+    .more-link:hover { color: var(--orange); }
+    .track span small { display: block; color: var(--orange); font-size: 10px; letter-spacing: 0.16em; margin-bottom: 2px; }
   </style>
 </head>
 <body>
@@ -222,47 +244,38 @@
       <a href="https://www.youtube.com/@CRE8_Cannock" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Watch on YouTube →</a>
       <a href="#soundcloud" class="btn btn-ghost">Listen on SoundCloud</a>
     </div>
+    <p class="feed-status" id="feed-status">Connecting to YouTube…</p>
     <div aria-hidden="true" style="position:absolute; top:40px; right:60px; font-family:var(--font-display); font-size:240px; color:rgba(232,88,10,0.04); line-height:1; pointer-events:none; user-select:none">▶</div>
   </section>
 
-  <!-- ── 2. FILTERS ── -->
-  <div class="filter-bar" role="tablist" aria-label="Filter content">
+  <!-- ── 2. FILTERS (show tabs are added from SHOWS below) ── -->
+  <div class="filter-bar" id="filters" role="tablist" aria-label="Filter content">
     <button class="filter-btn active" data-filter="all">All</button>
     <button class="filter-btn" data-filter="live">CRE8 Live</button>
     <button class="filter-btn" data-filter="track">Tracks</button>
-    <button class="filter-btn" data-filter="podcast">Produced at CRE8</button>
   </div>
 
-  <!-- ── 3. FEATURED ── -->
-  <section class="featured" data-type="live">
-    <div class="player" data-id="cuq3WteQ1F4" data-title="Bo Bardot — Showgirl">
-      <img src="https://i.ytimg.com/vi/cuq3WteQ1F4/hqdefault.jpg" alt="Bo Bardot performing Showgirl at CRE8 Studio" loading="lazy">
-      <button class="play-btn" aria-label="Play Bo Bardot — Showgirl"></button>
-      <div class="player-caption"><small>Latest · CRE8 Live</small>Bo Bardot — Showgirl</div>
-    </div>
-    <div class="featured-info" data-reveal>
-      <span class="t-label" style="margin-bottom:16px">Latest Session</span>
-      <h2 class="t-display-md" style="color:var(--cream); margin-bottom:18px">NEW ON<br>CRE8 LIVE</h2>
-      <p class="t-body" style="margin-bottom:28px">Our newest live session: Bo Bardot playing "Showgirl", tracked live in the room and filmed on our multi-cam setup. Recorded, mixed and edited on site at CRE8.</p>
-      <div class="link-row">
-        <a class="link-chip" href="https://www.youtube.com/watch?v=cuq3WteQ1F4" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
-        <a class="link-chip" href="#bo-bardot">More from Bo Bardot ↓</a>
-      </div>
-    </div>
-  </section>
+  <!-- Everything below is built from the YouTube playlists (see script) -->
+  <div id="feed-loading" class="feed-loading">Loading the latest from YouTube…</div>
 
-  <!-- ── 4. MUSIC: live sessions + tracks (rendered from ENTRIES below) ── -->
-  <div id="entries"></div>
+  <!-- ── 3. FEATURED: newest upload from any playlist ── -->
+  <section class="featured is-hidden" id="featured"></section>
 
-  <!-- ── 5. CLIENT PODCASTS produced at the studio ── -->
-  <div class="section-divider" data-type="podcast">
-    <span class="label-line" style="margin-bottom:18px">Client Work · Podcasts</span>
-    <h2 class="t-display-md" style="color:var(--cream)">PRODUCED<br>AT CRE8</h2>
-    <p class="t-body" style="max-width:560px; margin-top:16px">Shows that other people host, recorded, filmed and edited in our studio. Each one is their podcast, made with our cameras, mics and edit.</p>
+  <!-- ── 4. CRE8 LIVE: one block per artist ── -->
+  <div id="live"></div>
+
+  <!-- ── 5. TRACKS (SoundCloud) ── -->
+  <div id="tracks"></div>
+
+  <!-- ── 6. PODCASTS: one block per show ── -->
+  <div class="section-divider is-hidden" id="podcasts-head">
+    <span class="label-line" style="margin-bottom:18px">Podcasts · Recorded at CRE8</span>
+    <h2 class="t-display-md" style="color:var(--cream)">THE<br>SHOWS</h2>
+    <p class="t-body" style="max-width:560px; margin-top:16px">Podcasts recorded, filmed and edited in our studio. New episodes land here automatically as soon as they're on YouTube.</p>
   </div>
-  <div id="client-podcasts"></div>
+  <div id="shows"></div>
 
-  <!-- ── 5. CHANNELS ── -->
+  <!-- ── 7. CHANNELS ── -->
   <section class="channels" id="channels">
     <div class="channel yt" data-reveal>
       <span class="t-label" style="display:block; margin-bottom:16px">YouTube</span>
@@ -280,7 +293,7 @@
     </div>
   </section>
 
-  <!-- ── 6. CTA BAND ── -->
+  <!-- ── 8. CTA BAND ── -->
   <div style="background:var(--orange); padding:var(--space-2xl) var(--space-xl); display:flex; align-items:center; justify-content:space-between; gap:var(--space-xl); flex-wrap:wrap; margin-top:var(--panel-gap)">
     <div>
       <span style="font-family:var(--font-ui); font-size:10px; font-weight:700; letter-spacing:0.26em; text-transform:uppercase; color:rgba(0,0,0,0.4); display:block; margin-bottom:14px">Your Turn</span>
@@ -322,164 +335,348 @@
   </footer>
 
   <script>
-  /* ════════════════════════════════════════════════════════
-     CONTENT — add a new artist / track / episode by copying
-     one block. type: "live" | "track" | "podcast"
-     A link with url "" shows as a dashed "add link" chip.
-     ════════════════════════════════════════════════════════ */
-  const ENTRIES = [
-    {
-      id: "bo-bardot",
-      type: "live",
-      name: "Bo Bardot",
-      quote: "Three songs, one take each, no safety net.",
-      intro: "Bo Bardot came in for a full CRE8 LIVE session and played three originals straight to camera: “Showgirl”, “The Backstory” and “The State I’m In”. [Placeholder: a line about who Bo Bardot is, where they’re from, and what to listen out for.]",
-      credits: ["Live tracking", "Mix & master", "Multi-cam video"],
-      links: [
-        { label: "Website", url: "" },
-        { label: "Facebook", url: "" },
-        { label: "Instagram", url: "" },
-        { label: "Spotify", url: "" }
-      ],
-      videos: [
-        { id: "cuq3WteQ1F4", title: "Showgirl" },
-        { id: "RdSrUT9nCYk", title: "The Backstory" },
-        { id: "KpzRp7Jb3o8", title: "The State I'm In" }
-      ]
-    },
-    {
-      id: "homecoming-uk",
-      type: "live",
-      name: "Homecoming UK",
-      quote: "A full band, a full room, and three tracks played live.",
-      intro: "Homecoming UK brought the full band setup into the studio for “Caitlin”, “DKMS” and “BJ’s In Your PJ’s”, all tracked live in the room. [Placeholder: band background, line-up, and any gigs or releases coming up.]",
-      credits: ["Full band tracking", "Mix & master", "Multi-cam video"],
-      links: [
-        { label: "Website", url: "" },
-        { label: "Facebook", url: "" },
-        { label: "Instagram", url: "" }
-      ],
-      videos: [
-        { id: "K5n4keDqirs", title: "Caitlin" },
-        { id: "aqWtvt9z2kg", title: "DKMS" },
-        { id: "KI8FDLQy19E", title: "BJ's In Your PJ's" }
-      ]
-    },
-    {
-      id: "leyla-harputlu",
-      type: "live",
-      name: "Leyla Harputlu",
-      quote: "Two covers, completely reworked.",
-      intro: "Leyla Harputlu put her own spin on two very different songs: Paramore’s “Decode” and Britney Spears’ “Toxic”. [Placeholder: a line about Leyla, her own material, and where to follow her.]",
-      credits: ["Vocal recording", "Mix & master", "Multi-cam video"],
-      links: [
-        { label: "Instagram", url: "" },
-        { label: "TikTok", url: "" }
-      ],
-      videos: [
-        { id: "1ZEAsqsQCJA", title: "Decode (Paramore Cover)" },
-        { id: "VfPcO9SGjk8", title: "Toxic (Britney Cover)" }
-      ]
-    },
-    {
-      id: "soundcloud",
-      type: "track",
-      name: "Studio Tracks",
-      quote: "Finished mixes, straight off the desk.",
-      intro: "[Placeholder] This is where SoundCloud tracks will sit. Each track gets the same treatment: a short intro to the artist, what we did on it, and links to their pages. The player below shows the styling. Once I have your SoundCloud link, the real SoundCloud player loads here with the orange theme.",
-      credits: ["Recording", "Production", "Mix & master"],
-      links: [
-        { label: "Artist website", url: "" },
-        { label: "Facebook", url: "" },
-        { label: "SoundCloud", url: "" }
-      ],
-      soundcloud: [
-        { title: "Track title one", artist: "Artist name" },
-        { title: "Track title two", artist: "Artist name" }
-      ]
-    },
-    {
-      id: "podcast-example",
-      type: "podcast",
-      name: "Client Podcast Name",
-      quote: "Episode title goes here.",
-      intro: "[Placeholder] A client’s podcast recorded at CRE8 sits here: what their show is about, who hosts it, and who was on this episode, with links to the podcast’s own website and where to subscribe.",
-      credits: ["Multi-cam recording", "Edit & post", "Social clips"],
-      links: [
-        { label: "Podcast website", url: "" },
-        { label: "Spotify", url: "" },
-        { label: "Apple Podcasts", url: "" },
-        { label: "Instagram", url: "" }
-      ],
-      videos: [
-        { id: "", title: "Episode 1" }
-      ]
-    }
+  /* ════════════════════════════════════════════════════════════════
+     SETTINGS — this is the only part you normally edit.
+
+     Videos come from the CRE8 YouTube playlists automatically.
+     New uploads appear here within about an hour of going on YouTube.
+     ════════════════════════════════════════════════════════════════ */
+
+  // While true, empty links show as dashed "add link" buttons so it's
+  // clear what's missing. Set to false before going live.
+  const SHOW_PLACEHOLDERS = true;
+
+  // CRE8 LIVE playlist. Videos titled "CRE8 LIVE - Artist - Song" are
+  // grouped into one block per artist.
+  const LIVE_PLAYLIST = "PLKEcCm-S2hck";
+
+  // Optional extras for an artist, keyed by their name as it appears in
+  // the video titles. Anything left out is filled in automatically.
+  const ARTISTS = {
+    "Bo Bardot":      { links: [{ label: "Website", url: "" }, { label: "Facebook", url: "" }, { label: "Instagram", url: "" }, { label: "Spotify", url: "" }] },
+    "Homecoming UK":  { links: [{ label: "Website", url: "" }, { label: "Facebook", url: "" }, { label: "Instagram", url: "" }] },
+    "Leyla Harputlu": { links: [{ label: "Instagram", url: "" }, { label: "TikTok", url: "" }] },
+    "Burn To Dust":   { links: [{ label: "Facebook", url: "" }, { label: "Instagram", url: "" }] },
+    "Double You":     { links: [{ label: "Instagram", url: "" }, { label: "Spotify", url: "" }] },
+    "Alyssa Palmer":  { links: [{ label: "Instagram", url: "" }, { label: "TikTok", url: "" }] }
+    // "Artist Name": { quote: "One-liner", intro: "Written intro", links: [{ label: "Website", url: "https://…" }] }
+  };
+
+  // One entry per podcast show: each gets its own section and filter tab.
+  // To add a new show, copy a line and put in its YouTube playlist ID.
+  // Shows are ordered by their newest episode.
+  const SHOWS = [
+    { playlist: "PLTUxyMMBb6pQ", name: "Ow Am Ya?",   about: "", links: [] },
+    { playlist: "PLSzjS2MQSLPE", name: "Born To Be",  about: "", links: [], badge: "New show · Episodes from 12 January", badgeUntil: "2027-01-19" },
+    { playlist: "PLUdOPJBDdC6A", name: "The Outliers", about: "", links: [] }
+    // { playlist: "PL…", name: "Show Name", about: "One line about the show", links: [{ label: "Spotify", url: "https://…" }], badge: "", badgeUntil: "" }
   ];
 
-  /* ── RENDER ── */
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-  const typeLabel = { live: "CRE8 Live", track: "Track", podcast: "Produced at CRE8" };
-  const thumb = id => id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : "img/about-studio.jpg";
+  // SoundCloud tracks (placeholder until the SoundCloud link is added).
+  const TRACKS = {
+    name: "Studio Tracks",
+    quote: "Finished mixes, straight off the desk.",
+    intro: "[Placeholder] SoundCloud tracks will sit here. Each track gets a short intro to the artist, what we did on it, and links to their pages.",
+    credits: ["Recording", "Production", "Mix & master"],
+    links: [{ label: "Artist website", url: "" }, { label: "SoundCloud", url: "" }],
+    tracks: [{ title: "Track title one", artist: "Artist name" }, { title: "Track title two", artist: "Artist name" }]
+  };
 
+  /* ════════════════════════════════════════════════════════════════
+     Everything below here runs the page. No need to edit it.
+     ════════════════════════════════════════════════════════════════ */
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const thumb = id => id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : "img/about-studio.jpg";
+  const ytUrl = id => `https://www.youtube.com/watch?v=${id}`;
+  const fmtDate = iso => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London" });
+  const listWords = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+
+  /* ── Links: hand-written ones, plus any found in YouTube descriptions ── */
+  const LINK_TYPES = [
+    [/(^|\.)instagram\.com$/, "Instagram"], [/(^|\.)(facebook|fb)\.com$/, "Facebook"],
+    [/(^|\.)tiktok\.com$/, "TikTok"], [/(^|\.)(open\.spotify\.com|spotify\.link|spoti\.fi)$/, "Spotify"],
+    [/(^|\.)podcasts\.apple\.com$/, "Apple Podcasts"], [/(^|\.)linktr\.ee$/, "Linktree"],
+    [/(^|\.)(x|twitter)\.com$/, "X"], [/(^|\.)soundcloud\.com$/, "SoundCloud"]
+  ];
+  function linksFromText(text) {
+    const found = [];
+    for (const raw of String(text || "").match(/https?:\/\/[^\s<>"')\]]+/g) || []) {
+      let u; try { u = new URL(raw.replace(/[.,!?]+$/, "")); } catch { continue; }
+      const type = LINK_TYPES.find(([re]) => re.test(u.hostname.replace(/^www\./, "")));
+      if (type && !found.some(l => l.label === type[1])) found.push({ label: type[1], url: u.href });
+    }
+    return found;
+  }
+  function mergeLinks(manual = [], auto = []) {
+    const out = manual.map(l => ({ ...l }));
+    for (const a of auto) {
+      const slot = out.find(l => l.label === a.label);
+      if (!slot) out.push(a); else if (!slot.url) slot.url = a.url;
+    }
+    return out;
+  }
   function linkChips(links) {
-    return links.map(l => l.url
+    return links.filter(l => l.url || SHOW_PLACEHOLDERS).map(l => l.url && /^https?:\/\//.test(l.url)
       ? `<a class="link-chip" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`
       : `<span class="link-chip placeholder">${esc(l.label)}</span>`).join("");
   }
 
-  function videoMedia(e) {
-    const first = e.videos[0];
-    const list = e.videos.length > 1 ? `<div class="tracklist">${e.videos.map((v, i) => `
-      <button class="track${i === 0 ? " active" : ""}" data-id="${esc(v.id)}" data-title="${esc(e.name + " — " + v.title)}">
-        <img src="${thumb(v.id)}" alt="" loading="lazy"><span>${esc(v.title)}</span>
-      </button>`).join("")}</div>` : "";
+  /* ── Descriptions: a short intro, plus the full text behind "Read more" ── */
+  function excerpt(description, ...titles) {
+    const keys = titles.map(norm).filter(k => k.length > 8);
+    const isTitle = p => keys.some(k => norm(p) === k || norm(p).includes(k));
+    const paras = String(description || "").split(/\n+/).map(p => p.trim()).filter(p =>
+      p && !isTitle(p) && !/^https?:\/\//.test(p) && !/^#/.test(p) && /[a-z]/i.test(p) && p.length > 40);
+    let out = "";
+    for (const p of paras) { out += (out ? " " : "") + p; if (out.length >= 180) break; }
+    return out.length > 320 ? out.slice(0, 317).replace(/\s+\S*$/, "") + "…" : out;
+  }
+  function fullDescription(description) {
+    if (!description) return "";
+    const html = esc(description).replace(/https?:\/\/[^\s<>"]+/g, u =>
+      `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+    return `<details class="desc-full"><summary><span class="more">Read more +</span><span class="less">Show less −</span></summary><p class="t-body">${html}</p></details>`;
+  }
+
+  /* ── Episode titles: "🎙️ OW AM YA? PODCAST | EPISODE 6 – FEARS" → Ep 6, "FEARS" ── */
+  function episodeInfo(video, showName) {
+    let t = video.title.replace(/''/g, '"').trim().replace(/^[^\p{L}\p{N}"'(]+/u, "");
+    let prefix = "";
+    const parts = t.split("|");
+    if (parts.length > 1 && norm(parts[0]).includes(norm(showName))) { prefix = parts[0]; t = parts.slice(1).join("|").trim(); }
+    const num = (prefix + " " + t).match(/\bEP(?:ISODE)?\.?\s*(\d+)/i)?.[1];
+    t = t.replace(/^EP(?:ISODE)?\.?\s*\d*\s*[–—:\-]\s*/i, "").trim() || video.title;
+    const label = num ? `Episode ${num}` : /trailer/i.test(video.title) ? "Trailer" : "Episode";
+    return { num, label, title: t };
+  }
+
+  /* ── Player markup (thumbnail + play button; YouTube loads on click) ── */
+  function playerHTML(v, caption, small) {
+    return `<div class="player" data-id="${esc(v.id)}" data-title="${esc(caption)}">
+        <img src="${thumb(v.id)}" alt="${esc(caption)}" loading="lazy">
+        <button class="play-btn" aria-label="Play ${esc(caption)}"></button>
+        <div class="player-caption"><small>${esc(small)}</small>${esc(caption)}</div>
+      </div>`;
+  }
+  function tracklistHTML(items) {
+    return items.length > 1 ? `<div class="tracklist">${items.map((it, i) => `
+        <button class="track${i === 0 ? " active" : ""}" data-id="${esc(it.id)}" data-index="${i}" data-title="${esc(it.caption)}">
+          <img src="${thumb(it.id)}" alt="" loading="lazy"><span>${it.small ? `<small>${esc(it.small)}</small>` : ""}${esc(it.label)}</span>
+        </button>`).join("")}</div>` : "";
+  }
+
+  /* ── CRE8 LIVE: group the playlist by artist ── */
+  function buildArtists(videos) {
+    const groups = new Map();
+    for (const v of videos) {
+      const m = v.title.match(/^CRE8 LIVE\s*[-–—]\s*(.+?)\s+[-–—]\s+(.+)$/i);
+      const artist = m ? m[1].trim() : "CRE8 LIVE";
+      const song = m ? m[2].trim() : v.title;
+      if (!groups.has(artist)) groups.set(artist, []);
+      groups.get(artist).push({ ...v, song });
+    }
+    return [...groups].map(([name, vids]) => {
+      const extra = ARTISTS[name] || {};
+      const songs = vids.map(v => `“${v.song}”`);
+      return {
+        name, id: slug(name), type: "live", videos: vids,
+        latest: vids.reduce((a, v) => v.published > a ? v.published : a, ""),
+        quote: extra.quote || "",
+        intro: extra.intro || `${name} came into the studio for a CRE8 LIVE session, playing ${listWords(songs)} live in the room, filmed on our multi-cam setup.`,
+        credits: extra.credits || ["Live recording", "Mix & master", "Multi-cam video"],
+        links: mergeLinks(extra.links, vids.flatMap(v => linksFromText(v.description)))
+      };
+    }).sort((a, b) => b.latest.localeCompare(a.latest));
+  }
+
+  function artistHTML(a) {
+    const items = a.videos.map(v => ({ id: v.id, label: v.song, caption: `${a.name} — ${v.song}` }));
     return `
-      <div class="player" data-id="${esc(first.id)}" data-title="${esc(e.name + " — " + first.title)}">
-        <img src="${thumb(first.id)}" alt="${esc(e.name)} at CRE8 Studio" loading="lazy">
-        <button class="play-btn" aria-label="Play ${esc(e.name)} — ${esc(first.title)}"></button>
-        <div class="player-caption"><small>${typeLabel[e.type]}</small>${esc(first.title)}</div>
-      </div>${list}`;
-  }
-
-  function scMedia(e) {
-    return e.soundcloud.map(t => `
-      <div class="sc-frame">
-        <div class="sc-art">CRE8</div>
-        <div>
-          <div class="sc-top">
-            <button class="sc-play" aria-label="Play ${esc(t.title)}"></button>
-            <div><div class="sc-title">${esc(t.title)}</div><div class="sc-artist">${esc(t.artist)}</div></div>
-          </div>
-          <div class="sc-wave">${Array.from({ length: 64 }, () => `<i style="height:${18 + Math.round(Math.random() * 82)}%"></i>`).join("")}</div>
-          <div class="sc-note">Demo player · real SoundCloud embed goes here</div>
-        </div>
-      </div>`).join("");
-  }
-
-  document.getElementById("entries").innerHTML = ENTRIES.filter(e => e.type !== "podcast").map(entryHTML).join("");
-  document.getElementById("client-podcasts").innerHTML = ENTRIES.filter(e => e.type === "podcast").map(entryHTML).join("");
-
-  function entryHTML(e) { return `
-    <section class="entry" id="${esc(e.id)}" data-type="${e.type}">
-      <div class="entry-info" data-reveal>
-        <span class="entry-type ${e.type === "podcast" ? "podcast" : ""}">${typeLabel[e.type]}</span>
-        <h2 class="entry-name">${esc(e.name)}</h2>
-        <p class="entry-quote">${esc(e.quote)}</p>
-        <p class="t-body">${esc(e.intro)}</p>
-        <div class="entry-credits">${e.credits.map(c => `<span>${esc(c)}</span>`).join("")}</div>
-        <div class="link-row">${linkChips(e.links)}</div>
+    <section class="entry" id="${esc(a.id)}" data-type="live">
+      <div class="entry-info">
+        <span class="entry-type">CRE8 Live</span>
+        <h2 class="entry-name">${esc(a.name)}</h2>
+        ${a.quote ? `<p class="entry-quote">${esc(a.quote)}</p>` : ""}
+        <p class="t-body">${esc(a.intro)}</p>
+        <div class="entry-credits">${a.credits.map(c => `<span>${esc(c)}</span>`).join("")}</div>
+        <div class="link-row">${linkChips(a.links)}</div>
       </div>
-      <div class="entry-media">${e.soundcloud ? scMedia(e) : videoMedia(e)}</div>
-    </section>`; }
+      <div class="entry-media">
+        ${playerHTML(a.videos[0], items[0].caption, "CRE8 Live")}
+        ${tracklistHTML(items)}
+        <a class="more-link" href="https://www.youtube.com/playlist?list=${LIVE_PLAYLIST}" target="_blank" rel="noopener noreferrer">All CRE8 LIVE sessions on YouTube ↗</a>
+      </div>
+    </section>`;
+  }
 
-  /* ── CLICK-TO-LOAD YOUTUBE ── */
+  /* ── Podcasts: one block per show ── */
+  const showData = {}; // filled in buildShow; used when switching episodes
+  function buildShow(cfg, playlist) {
+    const name = cfg.name || playlist.title;
+    const key = "show-" + slug(name);
+    const episodes = playlist.videos.map(v => ({ ...v, rawTitle: v.title, ...episodeInfo(v, name) }));
+    const badgeOn = cfg.badge && (!cfg.badgeUntil || new Date() < new Date(cfg.badgeUntil));
+    const show = {
+      ...cfg, name, key, id: slug(name), episodes, badge: badgeOn ? cfg.badge : "",
+      latest: episodes[0]?.published || "",
+      links: mergeLinks(cfg.links, episodes.flatMap(e => linksFromText(e.description)))
+    };
+    showData[key] = show;
+    return show;
+  }
+
+  function nowPlayingHTML(show, ep) {
+    const intro = excerpt(ep.description, ep.title, ep.rawTitle);
+    return `
+        <div class="now-label">Now playing · ${esc(ep.label)} · ${esc(fmtDate(ep.published))}</div>
+        <h3 class="now-title">${esc(ep.title)}</h3>
+        ${intro ? `<p class="t-body" style="margin-bottom:12px">${esc(intro)}</p>` : ""}
+        ${ep.description && ep.description.length > intro.length + 40 ? fullDescription(ep.description) : ""}
+        <div class="link-row"><a class="link-chip" href="${ytUrl(ep.id)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div>`;
+  }
+
+  function showHTML(show) {
+    const eps = show.episodes;
+    const count = eps.filter(e => e.label !== "Trailer").length;
+    const meta = [count ? `${count} episode${count === 1 ? "" : "s"}` : "Trailer out now", show.latest && `Latest ${fmtDate(show.latest)}`].filter(Boolean).join(" · ");
+    const about = show.about || (SHOW_PLACEHOLDERS ? `[Placeholder] One or two lines about ${show.name}: what it's about and who hosts it.` : "");
+    const items = eps.map(e => ({ id: e.id, label: e.title, small: e.label, caption: `${show.name} — ${e.title}` }));
+    return `
+    <section class="entry" id="${esc(show.id)}" data-type="${esc(show.key)}" data-show="${esc(show.key)}">
+      <div class="entry-info">
+        <span class="entry-type podcast">Podcast</span>
+        <h2 class="entry-name">${esc(show.name)}</h2>
+        ${show.badge ? `<span class="entry-badge">${esc(show.badge)}</span>` : ""}
+        <div class="entry-meta">${esc(meta)}</div>
+        ${about ? `<p class="t-body" style="margin-bottom:20px">${esc(about)}</p>` : ""}
+        <div class="link-row">${linkChips(show.links)}</div>
+        <div class="now-playing">${nowPlayingHTML(show, eps[0])}</div>
+      </div>
+      <div class="entry-media">
+        ${playerHTML(eps[0], items[0].caption, eps[0].label)}
+        ${tracklistHTML(items.slice(0, 9))}
+        <a class="more-link" href="https://www.youtube.com/playlist?list=${esc(show.playlist)}" target="_blank" rel="noopener noreferrer">All ${esc(show.name)} episodes on YouTube ↗</a>
+      </div>
+    </section>`;
+  }
+
+  /* ── Featured: the newest upload from any playlist ── */
+  function featuredHTML(item) {
+    return `
+      ${playerHTML(item.video, item.caption, "Latest · " + item.source)}
+      <div class="featured-info">
+        <span class="t-label" style="margin-bottom:16px">Just Uploaded · ${esc(fmtDate(item.video.published))}</span>
+        <h2 class="t-display-md" style="color:var(--cream); margin-bottom:18px">NEW ON<br>${esc(item.source.toUpperCase())}</h2>
+        <p class="t-body" style="margin-bottom:28px">${esc(item.text)}</p>
+        <div class="link-row">
+          <a class="link-chip" href="${ytUrl(item.video.id)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+          <a class="link-chip" href="#${esc(item.anchor)}">More from ${esc(item.name)} ↓</a>
+        </div>
+      </div>`;
+  }
+
+  /* ── SoundCloud placeholder block ── */
+  function tracksHTML() {
+    const t = TRACKS;
+    return `
+    <section class="entry" id="soundcloud" data-type="track">
+      <div class="entry-info">
+        <span class="entry-type">Track</span>
+        <h2 class="entry-name">${esc(t.name)}</h2>
+        <p class="entry-quote">${esc(t.quote)}</p>
+        <p class="t-body">${esc(t.intro)}</p>
+        <div class="entry-credits">${t.credits.map(c => `<span>${esc(c)}</span>`).join("")}</div>
+        <div class="link-row">${linkChips(t.links)}</div>
+      </div>
+      <div class="entry-media">${t.tracks.map(tr => `
+        <div class="sc-frame">
+          <div class="sc-art">CRE8</div>
+          <div>
+            <div class="sc-top">
+              <button class="sc-play" aria-label="Play ${esc(tr.title)}"></button>
+              <div><div class="sc-title">${esc(tr.title)}</div><div class="sc-artist">${esc(tr.artist)}</div></div>
+            </div>
+            <div class="sc-wave">${Array.from({ length: 64 }, () => `<i style="height:${18 + Math.round(Math.random() * 82)}%"></i>`).join("")}</div>
+            <div class="sc-note">Demo player · real SoundCloud embed goes here</div>
+          </div>
+        </div>`).join("")}
+      </div>
+    </section>`;
+  }
+
+  /* ── Load: live feed first, saved copy (data/youtube.json) as backup ── */
+  async function getJSON(url, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error(res.status);
+      return await res.json();
+    } finally { clearTimeout(timer); }
+  }
+  async function loadPlaylists() {
+    const ids = [LIVE_PLAYLIST, ...SHOWS.map(s => s.playlist)];
+    let live = null, backup = null;
+    try { live = await getJSON(`/api/youtube?playlists=${ids.join(",")}`, 6000); } catch { /* use backup */ }
+    const missing = ids.filter(id => !live?.playlists?.[id]);
+    if (missing.length) { try { backup = await getJSON("data/youtube.json", 6000); } catch { /* nothing */ } }
+    const playlists = {};
+    for (const id of ids) playlists[id] = live?.playlists?.[id] || backup?.playlists?.[id] || null;
+    return { playlists, isLive: !missing.length, updated: live?.updated || backup?.updated };
+  }
+
+  function render({ playlists, isLive, updated }) {
+    document.getElementById("feed-loading").remove();
+    const status = document.getElementById("feed-status");
+    status.classList.toggle("live", isLive);
+    status.textContent = isLive ? "Synced with YouTube · new uploads appear automatically"
+      : updated ? `Showing saved copy from ${fmtDate(updated)}` : "Couldn't reach YouTube";
+
+    // CRE8 LIVE
+    const artists = playlists[LIVE_PLAYLIST] ? buildArtists(playlists[LIVE_PLAYLIST].videos) : [];
+    document.getElementById("live").innerHTML = artists.map(artistHTML).join("");
+
+    // Tracks
+    document.getElementById("tracks").innerHTML = tracksHTML();
+
+    // Shows
+    const shows = SHOWS.filter(s => playlists[s.playlist]?.videos?.length)
+      .map(s => buildShow(s, playlists[s.playlist]))
+      .sort((a, b) => b.latest.localeCompare(a.latest));
+    document.getElementById("shows").innerHTML = shows.map(showHTML).join("");
+    const head = document.getElementById("podcasts-head");
+    head.classList.toggle("is-hidden", !shows.length);
+    head.dataset.type = shows.map(s => s.key).join(" ");
+
+    // One filter tab per show
+    const bar = document.getElementById("filters");
+    bar.insertAdjacentHTML("beforeend", shows.map(s => `<button class="filter-btn" data-filter="${esc(s.key)}">${esc(s.name)}</button>`).join(""));
+
+    // Featured = newest upload anywhere
+    const candidates = [
+      ...artists.map(a => ({ video: a.videos[0], latest: a.videos[0].published, source: "CRE8 Live", name: a.name, anchor: a.id, type: "live",
+        caption: `${a.name} — ${a.videos[0].song}`, text: a.intro })),
+      ...shows.map(s => ({ video: s.episodes[0], latest: s.latest, source: s.name, name: s.name, anchor: s.id, type: s.key,
+        caption: `${s.name} — ${s.episodes[0].title}`, text: excerpt(s.episodes[0].description, s.episodes[0].title, s.episodes[0].rawTitle) || `The latest from ${s.name}.` }))
+    ].sort((a, b) => b.latest.localeCompare(a.latest));
+    const featured = document.getElementById("featured");
+    if (candidates[0]) {
+      featured.innerHTML = featuredHTML(candidates[0]);
+      featured.dataset.type = candidates[0].type;
+      featured.classList.remove("is-hidden");
+    }
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+  }
+
+  /* ── Click-to-load YouTube ── */
   function loadVideo(player) {
     const id = player.dataset.id;
-    if (!id) return; // placeholder entry
+    if (!id) return;
     player.classList.add("loaded");
-    const old = player.querySelector("iframe");
-    if (old) old.remove();
+    player.querySelector("iframe")?.remove();
     const f = document.createElement("iframe");
     f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
     f.title = player.dataset.title;
@@ -493,13 +690,15 @@
 
     const track = ev.target.closest(".track");
     if (track) {
-      const media = track.closest(".entry-media");
-      const p = media.querySelector(".player");
-      media.querySelectorAll(".track").forEach(t => t.classList.toggle("active", t === track));
+      const entry = track.closest(".entry");
+      const p = entry.querySelector(".player");
+      entry.querySelectorAll(".track").forEach(t => t.classList.toggle("active", t === track));
       p.dataset.id = track.dataset.id;
       p.dataset.title = track.dataset.title;
       p.querySelector("img").src = thumb(track.dataset.id);
       loadVideo(p);
+      const show = showData[entry.dataset.show];
+      if (show) entry.querySelector(".now-playing").innerHTML = nowPlayingHTML(show, show.episodes[+track.dataset.index]);
       return;
     }
 
@@ -517,15 +716,24 @@
         }, 120);
       }
     }
+
+    // Filter tabs (an element can belong to several, space-separated)
+    const btn = ev.target.closest(".filter-btn");
+    if (btn) {
+      const f = btn.dataset.filter;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("[data-type]").forEach(el => {
+        if (el.id === "featured" && !el.innerHTML.trim()) return;
+        if (el.id === "podcasts-head" && !el.dataset.type) return;
+        el.classList.toggle("is-hidden", f !== "all" && !el.dataset.type.split(" ").includes(f));
+      });
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+    }
   });
 
-  /* ── FILTERS ── */
-  document.querySelectorAll(".filter-btn").forEach(btn => btn.addEventListener("click", () => {
-    const f = btn.dataset.filter;
-    document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b === btn));
-    document.querySelectorAll("[data-type]").forEach(el => el.classList.toggle("is-hidden", f !== "all" && el.dataset.type !== f));
-    if (window.ScrollTrigger) ScrollTrigger.refresh();
-  }));
+  loadPlaylists().then(render).catch(() => {
+    document.getElementById("feed-loading").innerHTML = 'Couldn\'t load the videos right now. <a href="https://www.youtube.com/@CRE8_Cannock" style="color:var(--orange)">Watch on YouTube ↗</a>';
+  });
   </script>
 
   <script src="https://unpkg.com/splitting/dist/splitting.min.js"></script>
